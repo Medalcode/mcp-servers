@@ -7,15 +7,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY pyproject.toml .
+COPY pyproject.toml uv.lock ./
 COPY . .
 
-RUN pip install --no-cache-dir ".[all]"
+RUN pip install --no-cache-dir uv \
+    && uv sync --frozen --no-dev --extra all
 
-ENV BROWSER_HEADLESS=true \
+ENV PATH="/app/.venv/bin:$PATH" \
+    BROWSER_HEADLESS=true \
     BROWSER_NO_SANDBOX=true \
     MCP_TRANSPORT=sse \
-    MCP_HOST=0.0.0.0 \
+    MCP_HOST=127.0.0.1 \
     MCP_PORT=8080
 
 CMD ["browsermcp"]
