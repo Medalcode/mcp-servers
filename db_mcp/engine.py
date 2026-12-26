@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -10,8 +11,20 @@ except ImportError:
     HAS_DUCKDB = False
 
 
-def _get_sqlite_conn(path: str) -> tuple[sqlite3.Connection, str]:
+def _validate_db_path(path: str) -> Path:
     resolved = Path(path).expanduser().resolve()
+    allowed = os.environ.get("ALLOWED_DB_PATH") or os.environ.get("ALLOWED_PATH")
+    if allowed:
+        base = Path(allowed).expanduser().resolve()
+        try:
+            resolved.relative_to(base)
+        except ValueError:
+            raise PermissionError(f"Access denied: '{resolved}' is outside allowed path '{base}'")
+    return resolved
+
+
+def _get_sqlite_conn(path: str) -> tuple[sqlite3.Connection, str]:
+    resolved = _validate_db_path(path)
     uri = f"file:{resolved}?mode=ro"
     conn = sqlite3.connect(uri, uri=True)
     conn.row_factory = sqlite3.Row
@@ -21,10 +34,11 @@ def _get_sqlite_conn(path: str) -> tuple[sqlite3.Connection, str]:
 def _get_duckdb_conn(path: str = ":memory:") -> Any:
     if not HAS_DUCKDB:
         raise ImportError("DuckDB not installed. Run: pip install duckdb")
+    config = {"enable_external_access": False, "lock_configuration": True}
     if path == ":memory:":
-        return duckdb.connect(":memory:")
-    resolved = Path(path).expanduser().resolve()
-    return duckdb.connect(str(resolved), read_only=True)
+        return duckdb.connect(":memory:", config=config)
+    resolved = _validate_db_path(path)
+    return duckdb.connect(str(resolved), read_only=True, config=config)
 
 
 def _format_results(columns: list[str], rows: list[tuple]) -> str:
@@ -45,15 +59,14 @@ def _format_results(columns: list[str], rows: list[tuple]) -> str:
 
 async def query_sqlite(path: str, sql: str) -> str:
     try:
+        if not sql.strip().upper().startswith(("SELECT", "PRAGMA", "WITH", "EXPLAIN")):
+            return "SQLite error: Only read-only queries (SELECT, WITH, PRAGMA, EXPLAIN) are allowed."
         conn, resolved = _get_sqlite_conn(path)
         with closing(conn):
             cur = conn.execute(sql)
-            if sql.strip().upper().startswith(("SELECT", "PRAGMA", "WITH", "EXPLAIN")):
-                columns = [d[0] for d in cur.description]
-                rows = cur.fetchall()
-                result = _format_results(columns, [tuple(r) for r in rows])
-            else:
-                result = "Command executed (Read-Only Mode active)"
+            columns = [d[0] for d in cur.description] if cur.description else []
+            rows = cur.fetchall()
+            result = _format_results(columns, [tuple(r) for r in rows])
             return f"Database: {resolved}\n\n{result}"
     except Exception as e:
         return f"SQLite error: {e}"
@@ -61,15 +74,14 @@ async def query_sqlite(path: str, sql: str) -> str:
 
 async def query_duckdb(path: str, sql: str) -> str:
     try:
+        if not sql.strip().upper().startswith(("SELECT", "WITH", "EXPLAIN", "DESCRIBE", "SHOW")):
+            return "DuckDB error: Only read-only queries (SELECT, WITH, EXPLAIN, DESCRIBE, SHOW) are allowed."
         conn = _get_duckdb_conn(path)
         with closing(conn):
             result = conn.execute(sql)
-            if sql.strip().upper().startswith(("SELECT", "WITH", "EXPLAIN", "DESCRIBE", "SHOW")):
-                columns = [d[0] for d in result.description]
-                rows = result.fetchall()
-                formatted = _format_results(columns, rows)
-            else:
-                formatted = "Command executed (Read-Only Mode active)"
+            columns = [d[0] for d in result.description] if result.description else []
+            rows = result.fetchall()
+            formatted = _format_results(columns, rows)
             db_name = path or ":memory:"
             return f"Database: {db_name}\n\n{formatted}"
     except Exception as e:
