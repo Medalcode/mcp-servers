@@ -36,7 +36,7 @@ from servers.server_base import run_server
 
 
 def main():
-    run_server(mcp)
+    run_server(mcp, use_sse=True)
 
 
 if __name__ == "__main__":
