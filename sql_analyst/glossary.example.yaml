@@ -1,0 +1,9 @@
+terms:
+  - name: ARPU
+    definition: Average Revenue Per User in a given billing period.
+    formula: "SUM(revenue) / NULLIF(COUNT(DISTINCT subscriber_id), 0)"
+    synonyms: ["ingreso promedio por usuario"]
+  - name: Churn
+    definition: Percentage of active subscribers who cancel or deactivate during a period.
+    formula: "SUM(CASE WHEN status = 'churned' THEN 1 ELSE 0 END)::float / NULLIF(COUNT(*), 0)"
+    synonyms: ["bajas", "deserción"]

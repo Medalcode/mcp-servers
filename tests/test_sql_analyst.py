@@ -1,0 +1,62 @@
+import os
+import pytest
+
+from servers import sql_analyst as server
+from sql_analyst.base import QueryResult, SQLBackend
+from sql_analyst.glossary import search_glossary
+
+
+class FakeBackend(SQLBackend):
+    def list_schemas(self):
+        return ["public", "analytics"]
+
+    def list_tables(self, schema="public"):
+        return [{"name": "subscribers", "type": "BASE TABLE"}]
+
+    def describe_table(self, table, schema="public"):
+        return [{"column": "id", "type": "integer", "nullable": False, "default": None}]
+
+    def profile_table(self, table, schema="public", sample_limit=1000):
+        return {"schema": schema, "table": table, "row_count": 10, "columns": []}
+
+    def explain_query(self, sql):
+        return f"Seq Scan on demo -- {sql}"
+
+    def run_query(self, sql, limit=None):
+        return QueryResult(columns=["id", "name"], rows=[(1, "alice")], truncated=False)
+
+
+def test_sql_analyst_tools_with_mock_backend(monkeypatch):
+    monkeypatch.setattr(server, "_backend", FakeBackend())
+    assert "analytics" in server.list_schemas()
+    assert "subscribers" in server.list_tables("public")
+    assert "id (integer) NOT NULL" in server.describe_table("subscribers", "public")
+    assert '"row_count": 10' in server.profile_table("subscribers")
+    assert "Seq Scan" in server.explain_query("SELECT 1")
+    out = server.run_query("SELECT id, name FROM subscribers", limit=10)
+    assert "alice" in out
+    assert "(1 rows)" in out
+
+
+@pytest.mark.asyncio
+async def test_all_sql_analyst_tools_have_docstrings():
+    tools = await server.mcp.list_tools()
+    assert len(tools) == 7
+    for t in tools:
+        assert t.description and t.description.strip(), f"Tool {t.name} missing docstring"
+
+
+def test_glossary_lookup():
+    hits = search_glossary("ARPU")
+    assert len(hits) == 1
+    assert hits[0]["name"] == "ARPU"
+    assert search_glossary("bajas")[0]["name"] == "Churn"
+
+
+@pytest.mark.skipif(not os.environ.get("SQL_ANALYST_DSN"), reason="SQL_ANALYST_DSN not set")
+def test_postgres_integration_readonly():
+    from sql_analyst.postgres import PostgresBackend
+
+    backend = PostgresBackend()
+    res = backend.run_query("SELECT 1 AS ok")
+    assert res.rows == [(1,)]
