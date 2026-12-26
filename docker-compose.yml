@@ -5,8 +5,8 @@ services:
     image: selenium/standalone-chrome:latest
     shm_size: "2g"
     ports:
-      - "4444:4444"   # WebDriver endpoint
-      - "7900:7900"   # noVNC (browser preview at http://localhost:7900)
+      - "127.0.0.1:4444:4444"   # WebDriver endpoint
+      - "127.0.0.1:7900:7900"   # noVNC (browser preview at http://localhost:7900)
     environment:
       SE_NODE_MAX_SESSIONS: 5
 
@@ -14,7 +14,7 @@ services:
     build: .
     command: browsermcp
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"
     environment:
       MCP_PORT: "8001"
       SELENIUM_REMOTE_URL: http://chromium:4444/wd/hub
@@ -25,7 +25,7 @@ services:
     build: .
     command: routemcp
     ports:
-      - "8002:8002"
+      - "127.0.0.1:8002:8002"
     environment:
       MCP_PORT: "8002"
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
@@ -36,7 +36,7 @@ services:
     build: .
     command: scrapemcp
     ports:
-      - "8003:8003"
+      - "127.0.0.1:8003:8003"
     environment:
       MCP_PORT: "8003"
 
@@ -44,7 +44,7 @@ services:
     build: .
     command: docmcp
     ports:
-      - "8004:8004"
+      - "127.0.0.1:8004:8004"
     volumes:
       - ./workspace:/workspace
     environment:
@@ -55,7 +55,7 @@ services:
     build: .
     command: linkedinmcp
     ports:
-      - "8005:8005"
+      - "127.0.0.1:8005:8005"
     environment:
       MCP_PORT: "8005"
       LINKEDIN_EMAIL: ${LINKEDIN_EMAIL:-}
@@ -68,7 +68,7 @@ services:
     build: .
     command: pathwise
     ports:
-      - "8006:8006"
+      - "127.0.0.1:8006:8006"
     volumes:
       - pathwise-data:/app/database
     environment:
@@ -78,7 +78,7 @@ services:
     build: .
     command: python -m servers.github_mcp
     ports:
-      - "8007:8007"
+      - "127.0.0.1:8007:8007"
     environment:
       MCP_PORT: "8007"
       GITHUB_TOKEN: ${GITHUB_TOKEN}
@@ -87,7 +87,7 @@ services:
     build: .
     command: python filesystem_server.py
     ports:
-      - "8008:8008"
+      - "127.0.0.1:8008:8008"
     volumes:
       - ./workspace:/workspace
     environment:
@@ -98,7 +98,7 @@ services:
     build: .
     command: memorymcp
     ports:
-      - "8009:8009"
+      - "127.0.0.1:8009:8009"
     volumes:
       - memory-data:/root/.medalcode/memory
     environment:
@@ -109,7 +109,7 @@ services:
     build: .
     command: databasemcp
     ports:
-      - "8010:8010"
+      - "127.0.0.1:8010:8010"
     volumes:
       - ./workspace:/workspace
     environment:
@@ -119,7 +119,7 @@ services:
     build: .
     command: emailmcp
     ports:
-      - "8011:8011"
+      - "127.0.0.1:8011:8011"
     environment:
       MCP_PORT: "8011"
       GMAIL_ACCESS_TOKEN: ${GMAIL_ACCESS_TOKEN:-}
@@ -131,7 +131,7 @@ services:
     build: .
     command: tasktracker
     ports:
-      - "8012:8012"
+      - "127.0.0.1:8012:8012"
     volumes:
       - tasks-data:/root/.medalcode/tasks
     environment:
@@ -142,7 +142,7 @@ services:
     build: .
     command: graphifymcp
     ports:
-      - "8013:8013"
+      - "127.0.0.1:8013:8013"
     volumes:
       - .:/workspace
     environment:

@@ -75,4 +75,4 @@ async def root():
 
 if __name__ == "__main__":
     reload_mode = os.environ.get("API_RELOAD", "false").lower() == "true"
-    uvicorn.run("api_server:app", host="0.0.0.0", port=8000, reload=reload_mode)
+    uvicorn.run("api_server:app", host="127.0.0.1", port=8000, reload=reload_mode)

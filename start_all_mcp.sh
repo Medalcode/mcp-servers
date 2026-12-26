@@ -24,7 +24,7 @@ import importlib
 mod = importlib.import_module("$module")
 import uvicorn
 app = mod.mcp.sse_app()
-uvicorn.run(app, host="0.0.0.0", port=$port, log_level="warning")
+uvicorn.run(app, host="127.0.0.1", port=$port, log_level="warning")
 PYEOF
   nohup bash -c "cd '$REPO' && source /tmp/mcp-venv/bin/activate && PYTHONPATH='$REPO:\$PYTHONPATH' python '/tmp/run_${name}.py'" > "/tmp/${name}_mcp.log" 2>&1 &
   disown
@@ -47,7 +47,7 @@ start_server "database"     8010 "servers.database_mcp"
 start_server "email"        8011 "servers.email_mcp"
 start_server "task_tracker" 8012 "servers.task_tracker"
 # graphify uses its own serve_http(), not FastMCP.sse_app()
-nohup bash -c "cd '$REPO' && source /tmp/mcp-venv/bin/activate && PYTHONPATH='$REPO:\$PYTHONPATH' MCP_PORT=8013 MCP_HOST=0.0.0.0 python -c 'from servers.graphify_wrapper import main; main()'" > /tmp/graphify_mcp.log 2>&1 &
+nohup bash -c "cd '$REPO' && source /tmp/mcp-venv/bin/activate && PYTHONPATH='$REPO:\$PYTHONPATH' MCP_PORT=8013 MCP_HOST=127.0.0.1 python -c 'from servers.graphify_wrapper import main; main()'" > /tmp/graphify_mcp.log 2>&1 &
 disown
 echo "  graphify -> :8013"
 
