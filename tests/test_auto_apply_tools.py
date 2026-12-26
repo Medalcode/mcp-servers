@@ -1,4 +1,4 @@
-from tools.auto_apply_tools import _css_escape, _safe_selector
+from services.apply_service import _css_escape, _safe_selector
 
 
 class TestCssEscape:
