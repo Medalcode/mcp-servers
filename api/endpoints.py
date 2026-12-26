@@ -49,28 +49,36 @@ async def get_task_status(task_id: str):
     return {"status": row[0], "data": json.loads(row[1]) if row[1] else None}
 
 @router.post("/search")
-async def api_search(req: SearchRequest, bg_tasks: BackgroundTasks):
+async def api_search(request: Request, req: SearchRequest, bg_tasks: BackgroundTasks):
+    if not _check_api_token(request):
+        return JSONResponse({"status": "error", "message": "Unauthorized"}, status_code=401)
     task_id = str(uuid.uuid4())
     await create_task(task_id)
     bg_tasks.add_task(bg_search, task_id, req.query, req.location, req.remote_only, req.filters)
     return {"status": "accepted", "task_id": task_id}
 
 @router.post("/register")
-async def api_register(req: RegisterRequest, bg_tasks: BackgroundTasks):
+async def api_register(request: Request, req: RegisterRequest, bg_tasks: BackgroundTasks):
+    if not _check_api_token(request):
+        return JSONResponse({"status": "error", "message": "Unauthorized"}, status_code=401)
     task_id = str(uuid.uuid4())
     await create_task(task_id)
     bg_tasks.add_task(bg_register, task_id, req.urls)
     return {"status": "accepted", "task_id": task_id}
 
 @router.post("/batch-apply")
-async def api_batch_apply(req: BatchApplyRequest, bg_tasks: BackgroundTasks):
+async def api_batch_apply(request: Request, req: BatchApplyRequest, bg_tasks: BackgroundTasks):
+    if not _check_api_token(request):
+        return JSONResponse({"status": "error", "message": "Unauthorized"}, status_code=401)
     task_id = str(uuid.uuid4())
     await create_task(task_id)
     bg_tasks.add_task(bg_batch_apply, task_id, req.queries, req.limit)
     return {"status": "accepted", "task_id": task_id}
 
 @router.post("/apply")
-async def api_apply(req: ApplyRequest):
+async def api_apply(request: Request, req: ApplyRequest):
+    if not _check_api_token(request):
+        return JSONResponse({"status": "error", "message": "Unauthorized"}, status_code=401)
     await log_with_ws(f"Iniciando postulación a: {req.url}")
     engine = None
     try:

@@ -1,3 +1,13 @@
+// API Auth Helper
+function _apiHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('api_token') || '';
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    return headers;
+}
+
 // Navigation
 document.getElementById('btn-search').addEventListener('click', () => switchSection('search'));
 document.getElementById('btn-register').addEventListener('click', () => switchSection('register'));
@@ -67,7 +77,7 @@ async function loadModels() {
             const model_id = e.target.value;
             await fetch('/api/settings/model', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: _apiHeaders(),
                 body: JSON.stringify({ model_id })
             });
             logToConsole(`Modelo AI cambiado a: ${model_id}`, 'info');
@@ -153,7 +163,7 @@ async function startScan() {
     try {
         const res = await fetch('/api/search', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: _apiHeaders(),
             body: JSON.stringify({ query, location, remote_only, filters })
         });
         
@@ -260,7 +270,7 @@ async function startBatchApply() {
     try {
         const res = await fetch('/api/batch-apply', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: _apiHeaders(),
             body: JSON.stringify({ queries, limit })
         });
         const json = await res.json();
