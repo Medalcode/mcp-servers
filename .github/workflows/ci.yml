@@ -32,5 +32,8 @@ jobs:
     - name: Lint with ruff
       run: uv run ruff check
 
+    - name: Smoke test MCP server startup
+      run: uv run python -m pytest tests/test_server_startup.py -v
+
     - name: Test with pytest
       run: uv run python -m pytest tests/ -v --tb=short
