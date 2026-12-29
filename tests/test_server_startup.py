@@ -9,6 +9,7 @@ CORE_SERVERS = [
     "servers.email_mcp",
     "servers.task_tracker",
     "servers.github_mcp",
+    "servers.sql_analyst",
 ]
 
 

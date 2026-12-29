@@ -35,5 +35,5 @@ def search_glossary(term: str = "", path: str | None = None) -> list[dict[str, A
         for e in entries
         if q in str(e.get("name", "")).lower()
         or q in str(e.get("definition", "")).lower()
-        or any(q in str(s).lower() for s in e.get("synonyms", []))
+        or any(q in str(s).lower() for s in (e.get("synonyms") or []))
     ]

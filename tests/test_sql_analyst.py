@@ -95,3 +95,15 @@ def test_glossary_handles_null_terms(tmp_path):
     glossary_file = tmp_path / "empty_terms.yaml"
     glossary_file.write_text("terms:\n", encoding="utf-8")
     assert search_glossary("ARPU", path=str(glossary_file)) == []
+
+
+def test_glossary_handles_null_synonyms(tmp_path):
+    glossary_file = tmp_path / "null_synonyms.yaml"
+    glossary_file.write_text(
+        "terms:\n  - name: ARPU\n    definition: Avg revenue\n    synonyms:\n",
+        encoding="utf-8",
+    )
+    hits = search_glossary("revenue", path=str(glossary_file))
+    assert len(hits) == 1
+    assert hits[0]["name"] == "ARPU"
+    assert search_glossary("zzz", path=str(glossary_file)) == []
