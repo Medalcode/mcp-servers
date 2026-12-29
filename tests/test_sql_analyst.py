@@ -60,3 +60,32 @@ def test_postgres_integration_readonly():
     backend = PostgresBackend()
     res = backend.run_query("SELECT 1 AS ok")
     assert res.rows == [(1,)]
+
+
+def test_postgres_run_query_clamps_negative_limit(monkeypatch):
+    from contextlib import contextmanager
+    from sql_analyst.postgres import PostgresBackend
+
+    seen = {}
+
+    class FakeCursor:
+        description = [("id",)]
+
+        def execute(self, sql, params=None):
+            return None
+
+        def fetchmany(self, n):
+            seen["n"] = n
+            return [(1,), (2,)]
+
+    backend = PostgresBackend(max_rows=5)
+
+    @contextmanager
+    def fake_ro_cursor():
+        yield FakeCursor()
+
+    monkeypatch.setattr(backend, "_readonly_cursor", fake_ro_cursor)
+    res = backend.run_query("SELECT id FROM demo", limit=-5)
+    assert seen["n"] == 2
+    assert res.rows == [(1,)]
+    assert res.truncated is True

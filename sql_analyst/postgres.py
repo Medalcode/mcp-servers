@@ -148,7 +148,8 @@ class PostgresBackend(SQLBackend):
             return "\n".join(row[0] for row in cur.fetchall())
 
     def run_query(self, sql: str, limit: int | None = None) -> QueryResult:
-        effective_limit = min(int(limit or self.max_rows), self.max_rows)
+        requested = self.max_rows if limit is None else int(limit)
+        effective_limit = max(1, min(requested, self.max_rows))
         with self._readonly_cursor() as cur:
             cur.execute(sql)
             columns = [desc[0] for desc in cur.description] if cur.description else []
