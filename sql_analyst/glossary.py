@@ -21,7 +21,7 @@ def load_glossary(path: str | None = None) -> list[dict[str, Any]]:
     if not HAS_YAML:
         raise ImportError("PyYAML is required to load the business glossary. Install with: pip install pyyaml")
     data = yaml.safe_load(text) or {}
-    return data.get("terms", [])
+    return data.get("terms") or []
 
 
 def search_glossary(term: str = "", path: str | None = None) -> list[dict[str, Any]]:

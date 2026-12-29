@@ -89,3 +89,9 @@ def test_postgres_run_query_clamps_negative_limit(monkeypatch):
     assert seen["n"] == 2
     assert res.rows == [(1,)]
     assert res.truncated is True
+
+
+def test_glossary_handles_null_terms(tmp_path):
+    glossary_file = tmp_path / "empty_terms.yaml"
+    glossary_file.write_text("terms:\n", encoding="utf-8")
+    assert search_glossary("ARPU", path=str(glossary_file)) == []
